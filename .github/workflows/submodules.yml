@@ -1,0 +1,30 @@
+name: Submodule consistency
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  submodule-check:
+    name: "Check submodules"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+        # There is no need to checkout the submodules.
+
+      - name: "Check submodule consistency"
+        run: scripts/submodule-check.sh
