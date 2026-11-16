@@ -126,10 +126,10 @@ jobs:
       - name: "Configure (-tracy)"
         run: |
           cabal configure $CABAL_OPTS -f-tracy
-          cabal build all --dry-run $CABAL_OPTS -f-tracy
+          cabal build accelerate-tracy-lib --dry-run $CABAL_OPTS -f-tracy
 
       - name: "Build (-tracy)"
-        run: cabal build all $CABAL_OPTS -f-tracy
+        run: cabal build accelerate-tracy-lib $CABAL_OPTS -f-tracy
 
       - name: "Haddock (-tracy)"
         run: cabal haddock accelerate-tracy-lib $CABAL_OPTS -f-tracy --disable-documentation
