@@ -47,11 +47,11 @@ typedef enum {
   COLOR_LIGHT,
 } ColorVariant;
 
-static uint32_t acc_min(uint32_t a, uint32_t b) {
+static inline uint32_t acc_min(uint32_t a, uint32_t b) {
   return a < b ? a : b;
 }
 
-static uint32_t acc_get_color_variant(uint32_t color, ColorVariant variant) {
+static inline uint32_t acc_get_color_variant(uint32_t color, ColorVariant variant) {
   uint32_t r = (color >> 16) & 0xFF;
   uint32_t g = (color >> 8)  & 0xFF;
   uint32_t b = color         & 0xFF;
