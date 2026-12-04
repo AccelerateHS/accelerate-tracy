@@ -15,18 +15,20 @@ permissions:
 
 jobs:
   cabal:
-    name: "Cabal: GHC ${{ matrix.ghc }} on ${{ matrix.os }}"
-    runs-on: ${{ matrix.os }}
+    name: "Cabal: GHC ${{ matrix.ghc }} on ${{ matrix.runner }}"
     strategy:
       fail-fast: false
       matrix:
-        os:
+        # Architecture determined by runner
+        # <https://docs.github.com/en/actions/reference/runners/github-hosted-runners>
+        runner:
           - ubuntu-latest
-          # - macOS-latest    # See https://github.com/AccelerateHS/accelerate-tracy/issues/1
+          # - macos-latest    # See https://github.com/AccelerateHS/accelerate-tracy/issues/1
           # - windows-latest  # See https://github.com/AccelerateHS/accelerate-tracy/issues/2
         ghc:
           - 9.4.8
           - 9.14.1
+    runs-on: ${{ matrix.runner }}
     defaults:
       run:
         shell: bash
@@ -42,7 +44,7 @@ jobs:
       # on newer versions of Ubuntu.  The other dependencies are needed to
       # build the Tracy executables.
       - name: "Install system dependencies (Linux)"
-        if: ${{ runner.os == 'Linux' }}
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -56,7 +58,7 @@ jobs:
 
       # These dependencies are needed to build the Tracy executables.
       - name: "Install system dependencies (macOS)"
-        if: ${{ runner.os == 'macOS' }}
+        if: runner.os == 'macOS'
         run: |
           brew install \
             cmake \
@@ -135,18 +137,20 @@ jobs:
         run: cabal haddock accelerate-tracy-lib $CABAL_OPTS -f-tracy --disable-documentation
 
   stack:
-    name: "Stack: GHC ${{ matrix.ghc }} on ${{ matrix.os }}"
-    runs-on: ${{ matrix.os }}
+    name: "Stack: GHC ${{ matrix.ghc }} on ${{ matrix.runner }}"
     strategy:
       fail-fast: false
       matrix:
-        os:
+        # Architecture determined by runner
+        # <https://docs.github.com/en/actions/reference/runners/github-hosted-runners>
+        runner:
           - ubuntu-latest
           # - macOS-latest    # See https://github.com/AccelerateHS/accelerate-tracy/issues/1
           # - windows-latest  # See https://github.com/AccelerateHS/accelerate-tracy/issues/2
         ghc:
           - 9.4.8
           - 9.14.1
+    runs-on: ${{ matrix.runner }}
     env:
       STACK_YAML: stack-${{ matrix.ghc }}.yaml
     defaults:
@@ -160,7 +164,7 @@ jobs:
           submodules: recursive
 
       - name: "Install system dependencies (Linux)"
-        if: ${{ runner.os == 'Linux' }}
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -172,7 +176,7 @@ jobs:
             pkg-config
 
       - name: "Install system dependencies (macOS)"
-        if: ${{ runner.os == 'macOS' }}
+        if: runner.os == 'macOS'
         run: |
           brew install \
             cmake \
@@ -224,7 +228,7 @@ jobs:
         run: stack setup
 
       - name: "Build dependencies (+tracy)"
-        run: stack build $STACK_OPTS --flag accelerate-tracy-lib:tracy --only-dependencies
+        run: stack build --flag accelerate-tracy-lib:tracy --only-dependencies
 
       - name: "Save root cache"
         if: ${{ !cancelled() && steps.restore-root-cache.outcome == 'success' && steps.restore-root-cache.outputs.cache-hit != 'true' }}
@@ -234,10 +238,10 @@ jobs:
           key: ${{ steps.restore-root-cache.outputs.cache-primary-key }}
 
       - name: "Build (+tracy)"
-        run: stack build $STACK_OPTS --flag accelerate-tracy-lib:tracy
+        run: stack build --flag accelerate-tracy-lib:tracy
 
       - name: "Haddock (+tracy)"
-        run: stack haddock accelerate-tracy-lib:lib $STACK_OPTS --flag accelerate-tracy-lib:tracy
+        run: stack haddock accelerate-tracy-lib:lib --flag accelerate-tracy-lib:tracy
 
       - name: "Save work cache"
         if: ${{ !cancelled() && steps.restore-work-cache.outcome == 'success' && steps.restore-work-cache.outputs.cache-hit != 'true' }}
@@ -247,7 +251,7 @@ jobs:
           key: ${{ steps.restore-work-cache.outputs.cache-primary-key }}
 
       - name: "Build (-tracy)"
-        run: stack build $STACK_OPTS --flag accelerate-tracy-lib:-tracy
+        run: stack build --flag accelerate-tracy-lib:-tracy
 
       - name: "Haddock (-tracy)"
-        run: stack haddock accelerate-tracy-lib:lib $STACK_OPTS --flag accelerate-tracy-lib:-tracy
+        run: stack haddock accelerate-tracy-lib:lib --flag accelerate-tracy-lib:-tracy
