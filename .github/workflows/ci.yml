@@ -27,7 +27,7 @@ jobs:
           # - windows-latest  # See https://github.com/AccelerateHS/accelerate-tracy/issues/2
         ghc:
           - 9.4.8
-          - 9.14.1
+          - 9.14.2
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -149,7 +149,7 @@ jobs:
           # - windows-latest  # See https://github.com/AccelerateHS/accelerate-tracy/issues/2
         ghc:
           - 9.4.8
-          - 9.14.1
+          - 9.14.2
     runs-on: ${{ matrix.runner }}
     env:
       STACK_YAML: stack-${{ matrix.ghc }}.yaml
